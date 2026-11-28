@@ -12,7 +12,6 @@ import statsmodels.nonparametric.api
 
 import common
 
-
 rc = {
     'font.family': 'serif',
     'font.serif': 'Liberation Serif',  # Substitute for 'Times New Roman'

@@ -42,6 +42,7 @@ LABEL_REPLACEMENTS = {
     'Probability of recovered true': 'Probability of\nrecovered true',
 }
 
+
 def load():
     return [
         sensitivity.load(module)
