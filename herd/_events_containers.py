@@ -126,19 +126,22 @@ class HerdEvents(_SortedEventList):
         # that has minimum time
         lists = (self, self.infections)
         events_first = itertools.chain.from_iterable(
-            l.islice(stop=1) for l in lists)
+            l.islice(stop=1) for l in lists
+        )
         try:
             event_next = min(events_first, key=self.key)
-        except ValueError:  # Both `sels` are empty
+        except ValueError:  # Both `lists` are empty
             raise StopIteration
         # Check for multiple events at the minimum time
-        num_events_next = sum(l.bisect_right(event_next)
-                              for l in lists)
+        num_events_next = sum(
+            l.bisect_right(event_next) for l in lists
+        )
         if num_events_next == 1:
             return event_next
         # Randomly choose one of the events at the minimum time
         i = self.rng.choice(num_events_next)
         events_next = itertools.chain.from_iterable(
-            l.irange(maximum=event_next) for l in lists)
+            l.irange(maximum=event_next) for l in lists
+        )
         (event_next_i,) = itertools.islice(events_next, i, i + 1)
         return event_next_i

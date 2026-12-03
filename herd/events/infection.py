@@ -78,8 +78,9 @@ class HerdMixin:
             self.number_carrier = number_carrier_new
             needs_update = True
         if needs_update:
-            # There's a descriptor on `self.events.infections`
-            # that handles getting and setting
+            # `self.events.infections` is a
+            # `.._events_containers._Infections()` descriptor that
+            # handles getting and setting
             infections = self.events.infections
             for infection in infections:
                 infection.time = infection.sample_time()
