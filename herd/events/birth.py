@@ -36,7 +36,7 @@ class WaitingTime(_rv.MemorylessWaitingTimeMixin,
         self.birth_peak_time = parameters.birth_peak_time
         self.birth_seasonal_coefficient_of_variation = (
             parameters.birth_seasonal_coefficient_of_variation)
-        self.menarche = parameters.birth_menarche
+        self.birth_menarche = parameters.birth_birth_menarche
         if self.birth_seasonal_coefficient_of_variation < 1 / numpy.sqrt(3):
             self._alpha = (1 + numpy.sqrt(3)
                            * self.birth_seasonal_coefficient_of_variation)
@@ -84,8 +84,8 @@ class WaitingTime(_rv.MemorylessWaitingTimeMixin,
         # Now out = alpha * (1 - beta * (1 - abs(2 * tau - 1)))
         # In one step:
         # * If the hazard is negative, set it to 0.
-        # * If age < self.menarche, set the hazard to 0.
-        out[(out < 0) | (age < self.menarche)] = 0
+        # * If age < self.birth_menarche, set the hazard to 0.
+        out[(out < 0) | (age < self.birth_menarche)] = 0
         # Scale the hazard.
         out *= self._scaling
         return out
@@ -93,7 +93,7 @@ class WaitingTime(_rv.MemorylessWaitingTimeMixin,
     def logsf(self, time, time0, age0):
         # age0 is the age at time = 0, i.e. t = time0.
         c = (time0
-             + numpy.clip(self.menarche - age0, 0, numpy.inf)
+             + numpy.clip(self.birth_menarche - age0, 0, numpy.inf)
              - self.birth_peak_time)
         d = time0 + time - self.birth_peak_time
         H0 = numpy.floor(d) - numpy.floor(c) - 1
@@ -131,7 +131,7 @@ class WaitingTime(_rv.MemorylessWaitingTimeMixin,
                     1 / 2 + (self._alpha * self._beta
                              * (fracpart(d) - (1 - 1 / 2 / self._beta)) ** 2)))
             H = H0 + H3 + H4
-        H = numpy.where(time < 4 - age0, 0, H)
+        H = numpy.where(time < self.birth_menarche - age0, 0, H)
         return -(self._scaling * H)
 
     def sf(self, time, time0, age0):
