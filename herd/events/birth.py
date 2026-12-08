@@ -36,7 +36,7 @@ class WaitingTime(_rv.MemorylessWaitingTimeMixin,
         self.birth_peak_time = parameters.birth_peak_time
         self.birth_seasonal_coefficient_of_variation = (
             parameters.birth_seasonal_coefficient_of_variation)
-        self.birth_menarche = parameters.birth_birth_menarche
+        self.birth_menarche = parameters.birth_menarche
         if self.birth_seasonal_coefficient_of_variation < 1 / numpy.sqrt(3):
             self._alpha = (1 + numpy.sqrt(3)
                            * self.birth_seasonal_coefficient_of_variation)
