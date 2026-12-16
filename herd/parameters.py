@@ -13,6 +13,9 @@ class Parameters:
                  _set_defaults=True, **kwds):
         'Initialize with default values.'
         self.SAT = SAT
+        # Whether to use fake initial conditions to avoid the slow
+        # calculation for the real initial conditions
+        self._initial_conditions_fake = False
         # Whether to set `.lost_immunity_true_probability` and
         # `.recovered_true_probability` using bootstrap sampling
         self.sample_antibody_precisions = sample_antibody_precisions
