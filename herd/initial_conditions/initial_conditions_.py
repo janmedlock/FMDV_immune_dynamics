@@ -52,7 +52,7 @@ class InitialConditions(_rv.RV):
                 numpy.tile(self._immune_status_conditional_pdf,
                            (len(ages), 1)),
                 index=ages,
-                columns=self._immune_status_conditional_pdf.columns,
+                columns=self._immune_status_conditional_pdf.index,
             )
         p = self.immune_status_pdf(ages)
         return p.divide(p.sum(axis='columns'), axis='index')
