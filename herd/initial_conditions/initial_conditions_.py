@@ -10,9 +10,6 @@ from . import _interpolate, _solver
 
 
 class InitialConditions(_rv.RV):
-    '''This assumes that the hazard of infection is constant in time,
-    not periodic as it is with a periodic birth pulse.'''
-
     def __init__(self, parameters, seed=None, debug=False):
         super().__init__(parameters, seed=seed)
         self._fake = parameters._initial_conditions_fake

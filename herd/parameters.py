@@ -22,19 +22,6 @@ class Parameters:
         if _set_defaults:
             self.population_size = 1000
             self.female_probability = 0.5
-            # January 1 on or after `START_DATE`
-            birth_peak_date = (
-                pandas.offsets.YearBegin().rollforward(START_DATE)
-                + pandas.DateOffset(month=1, day=1)
-            )
-            # The duration of the year starting on `START_DATE`
-            year = START_DATE + pandas.DateOffset(years=1) - START_DATE
-            self.birth_peak_time = (
-                (birth_peak_date - START_DATE) / year
-            )  # Units: year
-            # self.birth_seasonal_coefficient_of_variation = 0.505  # 1st year.
-            # self.birth_seasonal_coefficient_of_variation = 0.984  # 2nd year.
-            self.birth_seasonal_coefficient_of_variation = 0.613  # Both years.
             self.birth_menarche = 4  # years
             self.mortality_age_dependent = True
             # Duration in M before moving to S.

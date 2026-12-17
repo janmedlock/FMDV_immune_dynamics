@@ -89,7 +89,7 @@ def plot_solution(prob):
     (_, axes) = matplotlib.pyplot.subplots(constrained_layout=True)
     axes.stackplot(prob.index, prob.T, labels=prob.columns)
     axes.set_xlabel(f'age ({common.TIME_UNIT})')
-    axes.set_ylabel('constant-birth\ndensity')
+    axes.set_ylabel('density')
     axes.legend()
     return axes
 

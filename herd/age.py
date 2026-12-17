@@ -1,7 +1,7 @@
 import numpy
 import scipy
 
-from . import _floquet, _rv
+from . import _fundamental, _rv
 
 
 class Age(_rv.RV):
@@ -12,8 +12,9 @@ class Age(_rv.RV):
 
     def __init__(self, parameters, seed=None, **kwds):
         super().__init__(parameters, seed=seed)
-        (self._density, self._ages) = _floquet.find_stable_age_structure(
-            parameters, **kwds)
+        (self._density, self._ages) = _fundamental.find_stable_age_structure(
+            parameters, **kwds
+        )
         self._proportion = self._density / self._density.sum()
         self._rv = scipy.stats.rv_discrete(
             values=(self._ages, self._proportion),

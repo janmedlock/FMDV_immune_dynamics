@@ -1,10 +1,10 @@
-# FMDV immune dynamics
+# FMDV reinfection
 
-## A transmission model of foot-and-model-disease viruses in African buffalo with temporary loss of immunity
+## A transmission model of foot-and-model-disease viruses in African buffalo with reinfection
 
 **Jan Medlock
 [\<medlockj@oregonstate.edu\>](mailto:medlockj@oregonstate.edu),
-Ricardo Noé Gerardo Reyes Grimaldo, Erin Gorisch,
+Sara Carpenter, Ricardo Noé Gerardo Reyes Grimaldo, Erin Gorisch,
 Brianna Beechler, Peter Buss, Bryan Charleston, Brian Dugovich,
 Simon Gubbins, Anna Jolles, Nick Juleff, Lin-Mari de Klerk-Lorist,
 Francois Maree, Eva Perez-Martin, O.L. van Schalkwyk, Katherine Scott,
@@ -13,23 +13,8 @@ Fuquan Zhang.**
 **Copyright 2014–2026, Jan Medlock et al.  All rights reserved.
 Released under the [GNU AGPL 3](LICENSE).**
 
-This repository contains Python code used to estimate parameters,
-simulate, and analyze FMDV transmission in African buffalo for our
-paper
-> Reyes Grimaldo RNG, Buss P, Charleston B, de Klerk-Lorist L-M,
-> Gorsich E, Gubbins S, Maree F, Perez-Martin E, van Schalkwyk OL,
-> Scott K, Zang F, Dugovich B, Medlock J, Beechler B, Jolles A.
-> A novel mechanism for the persistence of a highly contagious
-> pathogen: unstable antibody protection against foot-and-mouth
-> disease in African buffalo.
-> *In preparation*.
-
-This code extends a
-[previous version](https://github.com/janmedlock/FMDV/tree/master)
-to include temporary loss and recovery of immunity.
-
 The scripts and model code are written in Python, using many
-third-party libraries.  Most notably:
+third-party libraries, most notably:
 [Python](https://www.python.org/),
 [NumPy & SciPy](https://www.scipy.org/),
 [statsmodels](https://www.statsmodels.org/),
@@ -44,69 +29,12 @@ third-party libraries.  Most notably:
 a virtual environment with the Python and library versions that we
 used to write and run the code.
 
-### Statistical estimation
-
-#### Data
-
-The directory [data](data) contains the data files, along with some
-Python code.
-
-* [data/antibodies.csv](data/antibodies.csv) contains the antibodies
-  titers for FMDV serotypes SAT1, SAT2, and SAT3 for 106 buffalo over
-  16 captures.
-
-* [data/captures.csv](data/captures.csv) contains the dates of the
-  captures.
-
-* [data/animals.csv](data/animals.csv) contains the sex and age in
-  years at first capture for the buffalo.
-
-* [data/data_table.py](data/data_table.py) is a script to make a
-  summary table of the data.
-
-* [data/antibody_distribution_plot.py](data/antibody_distribution_plot.py)
-  is a script to make a plot the distributions of antibody titers.
-
-* [data/titers_plot.py](data/titers_plot.py)
-  is a script to make plots of antibody titer dynamics by SAT and animal.
-
-* [data/dynamics_plot.py](data/dynamics_plot.py)
-  is a script to make plots of examples of antibody titer dynamics.
-
-* [data/seropositives_test.py](data/seropositives_test.py) is a script
-  to compare titers by SAT for seropositives.
-
-* [data/seronegative_report.py](data/seronegative_report.py) is a
-  script to compare the proportion of buffalo aged 2+ years that are
-  seronegative by SAT.
-
-* [data/data_.py](data/data_.py) contains code to load the data.
-
-#### Inference
-
-The directory [inference](inference) contains Python code to estimate the
-rates of loss and gain of antibodies.
-
-* [inference/estimate.py](inference/estimate.py) is a script that
-  performs the estimation of the rates and plots the results.
-
-* [inference/variation_plot.py](inference/variation_plot.py) is a
-  script that plots the variation between strains in estimated rates,
-  titer for seropositives, and proportion seronegative by age.
-
-* [inference/model.py](inference/model.py) implements the
-  log-likelihood for the 2-state continuous-time Markov-chain model of
-  the antibody data.
-
-The other files in this directory contain the code for estimation and
-plotting.
-
 ### Simulation
 
 The Python module [herd](herd) simulates the FMDV model.
 
-The submodule [herd._floquet](herd/_floquet) contains the solver to find
-the population stable age distribution with birth seasonality.
+The submodule [herd._fundamental](herd/_fundamental) contains the
+solver to find the population stable age distribution.
 
 #### Simulation scripts
 
@@ -125,27 +53,6 @@ The scripts ending in `_run.py` run the model simulations.
   SATs and for 14 different population sizes, runs 1,000 simulations
   using the baseline values for the other parameters. It produces a
   file called `population_size.h5`.
-
-* [lost_immunity_susceptibility_run.py](lost_immunity_susceptibility_run.py),
-  for each of the 3 SATs and for 11 different values for
-  susceptibility of lost-immunity true and recovered false, runs 1,000
-  simulations using the baseline values for the other parameters. It
-  produces a file called `lost_immunity_susceptibility.h5`.
-
-* [population_size_and_lost_immunity_susceptibility_run.py](population_size_and_lost_immunity_susceptibility_run.py),
- for each of the 3 SATs, for 14 different population sizes, and for 11
- different values for susceptibility of lost-immunity true and
- recovered false, runs 1,000 simulations using the baseline values for
- the other parameters. It produces a file called
- `population_size_and_lost_immunity_susceptibility.h5`. **This takes a
- very long time to run.**
-
-* [lost_immunity_true_probability_run.py](lost_immunity_true_probability_run.py)
-  TODO
-
-* [recovered_true_probability_run.py](recovered_true_probability_run.py) TODO
-
-* [uncertainty_run.py](uncertainty_run.py) TODO
 
 #### Analysis and plotting scripts
 
@@ -170,21 +77,6 @@ require having run the simulation scripts above.
   plots the results of varying the population size. This requires the
   file `population_size.h5`.
 
-* [lost_immunity_susceptibility_plot.py](lost_immunity_susceptibility_plot.py)
-  analyzes and plots the results of varying the susceptibility of
-  lost-immunity true and recovered false. This requires the file
-  `lost_immunity_susceptibility.h5`.
-
-* [sensitivity_plot.py](sensitivity_plot.py) plots a summary of the
-  persistence for varying some parameters. This requires the files
-  `population_size.h5` and `lost_immunity_susceptibility.h5`.
-
-* [population_size_and_lost_immunity_susceptibility_plot.py](population_size_and_lost_immunity_susceptibility_plot.py)
-  analyzes and plots the results of varying both the population size
-  and the susceptibility of lost-immunity true and recovered
-  false. This requires the file
-  `population_size_and_lost_immunity_susceptibility.h5`.
-
 #### Other Python files in the base directory
 
 In the base directory, besides the scripts for simulation, analysis,
@@ -200,9 +92,7 @@ and plotting, there are helper Python modules for those scripts.
   storing simulation output.
 
 * [sensitivity.py](sensitivity.py) has common plotting code used by
-  [population_size_plot.py](population_size_plot.py),
-  [lost_immunity_susceptibility_plot.py](lost_immunity_susceptibility_plot.py),
-  and [sensitivity_plot.py](sensitivity_plot.py).
+  [population_size_plot.py](population_size_plot.py).
 
 * [simulation.py](simulation.py) has common code used by
   [simulation_run.py](simulation_run.py) and
@@ -215,18 +105,6 @@ and plotting, there are helper Python modules for those scripts.
 * [population_size.py](population_size.py) has common code used by
   [population_size_run.py](population_size_run.py) and
   [population_size_plot.py](population_size_plot.py).
-
-* [lost_immunity_susceptibility.py](lost_immunity_susceptibility.py)
-  has common code used by
-  [lost_immunity_susceptibility_run.py](lost_immunity_susceptibility_run.py)
-  and
-  [lost_immunity_susceptibility_plot.py](lost_immunity_susceptibility_plot.py).
-
-* [population_size_and_lost_immunity_susceptibility.py](population_size_and_lost_immunity_susceptibility.py)
-  has common code used by
-  [population_size_and_lost_immunity_susceptibility_run.py](population_size_and_lost_immunity_susceptibility_run.py)
-  and
-  [population_size_and_lost_immunity_susceptibility_plot.py](population_size_and_lost_immunity_susceptibility_plot.py).
 
 #### Test scripts
 
@@ -244,9 +122,9 @@ the test scripts to import from [herd](herd).
   [age_structure_3d.py](test/age_structure_3d.py) plot the stable age
   structure of the model buffalo population.
 
-* [floquet_benchmark.py](test/floquet_benchmark.py) times the Floquet
-  solver in [herd._floquet](herd/_floquet) for finding the stable age
-  structure.
+* [fundamental_benchmark.py](test/fundamental_benchmark.py) times the
+  fundamental solver in [herd._fundamental](herd/_fundamental) for
+  finding the stable age structure.
 
 * [initial_conditions.py](test/initial_conditions.py) plots the model
   initial conditions.

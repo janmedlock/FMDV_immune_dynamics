@@ -11,20 +11,18 @@ def name(waiting_time):
 
 
 class BirthWaitingTime:
-    '''Avoid the slow `..floquet.find_birth_scaling()`'''
+    '''Avoid the slow `_fundamental.find_birth_scaling()`'''
 
     def __init__(self, parameters, mortality):
-        self.birth_menarche = parameters.birth_menarche
         self.female_probability = parameters.female_probability
+        self.birth = events.birth.WaitingTime(parameters, _scaling=1)
         self.mortality = mortality
 
     def hazard(self, ages):
-        hazard = events.birth.hazard_no_seasonality(
-            self.birth_menarche, self.female_probability,
-            ages, _scaling=1)
+        hazard = self.birth.hazard(ages)
         # Scale to get 0 population growth rate using the `ages`
         # from `Solver()`, rather than the ages used by
-        # `.._floquet.find_birth_scaling()`
+        # `_fundamental.find_birth_scaling()`
         (da, *da_rest) = numpy.diff(ages)
         assert numpy.allclose(da, da_rest)
         hazard /= (

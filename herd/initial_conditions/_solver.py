@@ -206,8 +206,6 @@ class Parameters(parameters.Parameters):
             float: ('antibody_gain_hazard',
                     'antibody_loss_hazard',
                     'birth_menarche',
-                    'birth_peak_time',
-                    'birth_seasonal_coefficient_of_variation',
                     'carrier_recovery_mean',
                     'carrier_recovery_shape',
                     'carrier_transmission_rate',

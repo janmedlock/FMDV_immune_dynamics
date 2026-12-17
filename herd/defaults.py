@@ -1,4 +1,4 @@
-'''Defaults for solvers in `._floquet` and `.initial_conditions`.'''
+'''Defaults for solvers in `._fundamental` and `.initial_conditions`.'''
 
 AGE_MAX = 35
 

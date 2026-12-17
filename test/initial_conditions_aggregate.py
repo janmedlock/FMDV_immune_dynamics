@@ -71,9 +71,8 @@ def plot_sum_over_immune_state(params, p):
     return ax
 
 
-def plot_probability_constant_birth(p):
-    '''With the assumption of constant-time birth hazard,
-    plot probability of being in each class vs. age,
+def plot_probability(p):
+    '''Plot probability of being in each class vs. age,
     *not* conditioned on being alive.'''
     ages = p.index
     # Group by SAT
@@ -143,6 +142,6 @@ if __name__ == '__main__':
     p = get_solutions(params)
     # plot_integral_over_age(p)
     # plot_sum_over_immune_state(params, p)
-    plot_probability_constant_birth(p)
+    plot_probability(p)
     plot_conditional_probability(p)
     matplotlib.pyplot.show()

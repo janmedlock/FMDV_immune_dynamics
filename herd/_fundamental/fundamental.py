@@ -4,13 +4,13 @@ import numpy
 import scipy
 import scipy.optimize.elementwise
 
-from .. import _memory, _period, defaults
-from . import _dominant_eigen, _monodromy
+from .. import _memory, defaults
+from . import _dominant_eigen, _solver
 
 
-def _check_solver(solver, monodromy_params,
+def _check_solver(solver, solver_params,
                   step=defaults.STEP, age_max=defaults.AGE_MAX):
-    assert solver.params is monodromy_params
+    assert solver.params is solver_params
     assert numpy.isclose(solver.step, step)
     assert numpy.isclose(solver.ages.max(),
                          math.ceil(age_max / step) * step)
@@ -22,40 +22,41 @@ def _normalize_to_density(v, step):
 
 
 # This function is very slow because it calls
-# `_monodromy.Solver.solve()`, which is very slow, and
+# `_solver.Solver.solve()`, which is very slow, and
 # `_dominant_eigen.find()`, which is somewhat slow, so it is cached.
 # Caching also allows the eigenvector to be retrieved from the cache
 # by `find_stable_age_structure()` after the eigenvalue is computed
 # in `find_birth_scaling()`.
 # Set `verbose=0` because this function gets called many times in
 # `_find_birth_scaling()`, which leads to lots of output if
-# `verbose>0`.  `_find_birth_scaling()` is cached and currently the
+# `verbose>0`. `_find_birth_scaling()` is cached and currently the
 # default for the cache has `verbose>0`, so timing info etc is shown
 # there.
 @_memory.memory.cache(ignore=['solver'], verbose=0)
-def _find_dominant_eigen(birth_scaling, monodromy_params, step=defaults.STEP,
-                         age_max=defaults.AGE_MAX, solver=None):
-    '''Find the dominant Floquet exponent (the one with the largest real part)
+def _find_dominant_eigen(birth_scaling, solver_params,
+                         step=defaults.STEP, age_max=defaults.AGE_MAX,
+                         solver=None):
+    '''Find the dominant exponent (the one with the largest real part)
     and its corresponding eigenvector.'''
     if solver is None:
-        solver = _monodromy.Solver(monodromy_params, step, age_max)
+        solver = _solver.Solver(solver_params, step, age_max)
     else:
-        _check_solver(solver, monodromy_params, step, age_max)
-    PhiT = solver.solve(birth_scaling)
-    # Finding the matrix B = log(Phi(T)) / T is very expensive,
-    # so we'll find the dominant eigenvalue and eigenvector of Phi(T)
+        _check_solver(solver, solver_params, step, age_max)
+    Psi_step = solver.solve(birth_scaling)
+    # Finding the matrix A = log(Psi(step)) / step is very expensive,
+    # so we'll find the dominant eigenvalue and eigenvector of Psi(step)
     # and convert.
-    (rho_0, v_0) = _dominant_eigen.find(PhiT, which='LM')
-    # rho_0 is the dominant (largest magnitude) Floquet multiplier.
-    # mu_0 is the dominant (largest real part) Floquet exponent.
-    # They are related by rho_0 = exp(mu_0 * T).
-    mu_0 = numpy.log(rho_0) / _period.get_period()
+    (rho_0, v_0) = _dominant_eigen.find(Psi_step, which='LM')
+    # rho_0 is the dominant (largest magnitude) multiplier.
+    # mu_0 is the dominant (largest real part) exponent.
+    # They are related by rho_0 = exp(mu_0 * step).
+    mu_0 = numpy.log(rho_0) / step
     # v_0 is the eigenvector for both rho0 and mu0.
     _normalize_to_density(v_0, step)
     return (mu_0, v_0, solver.ages)
 
 
-def _find_growth_rate(monodromy_params, step=defaults.STEP,
+def _find_growth_rate(solver_params, step=defaults.STEP,
                       age_max=defaults.AGE_MAX, solver=None):
     '''Helper for `_find_birth_scaling()`.'''
 
@@ -68,7 +69,7 @@ def _find_growth_rate(monodromy_params, step=defaults.STEP,
     @numpy.vectorize(otypes='d')
     def find_growth_rate(birth_scaling):
         '''The population growth rate, r.'''
-        (mu_0, *_) = _find_dominant_eigen(birth_scaling, monodromy_params,
+        (mu_0, *_) = _find_dominant_eigen(birth_scaling, solver_params,
                                           step, age_max, solver)
         return mu_0
 
@@ -87,16 +88,16 @@ _BIRTH_SCALING_BRACKET_GUESS = (0.5, 1.5)
 # it is cached.  Even though `_find_dominant_eigen()` is cached,
 # caching this function avoids re-running the optimization.
 @_memory.memory.cache(ignore=['solver', 'bracket_guess'])
-def _find_birth_scaling(monodromy_params, step=defaults.STEP,
+def _find_birth_scaling(solver_params, step=defaults.STEP,
                         age_max=defaults.AGE_MAX, solver=None,
                         bracket_guess=_BIRTH_SCALING_BRACKET_GUESS):
     '''Find the birth scaling that gives population growth rate r = 0.'''
     # Reuse the solver to avoid multiple setup and teardown.
     if solver is None:
-        solver = _monodromy.Solver(monodromy_params, step, age_max)
+        solver = _solver.Solver(solver_params, step, age_max)
     else:
-        _check_solver(solver, monodromy_params, step, age_max)
-    find_growth_rate = _find_growth_rate(monodromy_params, step, age_max,
+        _check_solver(solver, solver_params, step, age_max)
+    find_growth_rate = _find_growth_rate(solver_params, step, age_max,
                                          solver)
     bracket = scipy.optimize.elementwise.bracket_root(find_growth_rate,
                                                       *bracket_guess,
@@ -112,7 +113,7 @@ def _find_birth_scaling(monodromy_params, step=defaults.STEP,
 def find_birth_scaling(params, step=defaults.STEP, age_max=defaults.AGE_MAX,
                        **kwds):
     '''Find the birth scaling that gives population growth rate r = 0.'''
-    return _find_birth_scaling(_monodromy.Parameters(params), step, age_max,
+    return _find_birth_scaling(_solver.Parameters(params), step, age_max,
                                **kwds)
 
 
@@ -123,10 +124,10 @@ def find_birth_scaling(params, step=defaults.STEP, age_max=defaults.AGE_MAX,
 def find_stable_age_structure(params, step=defaults.STEP,
                               age_max=defaults.AGE_MAX, _birth_scaling=None):
     '''Find the stable age structure.'''
-    monodromy_params = _monodromy.Parameters(params)
+    solver_params = _solver.Parameters(params)
     if _birth_scaling is None:
-        _birth_scaling = _find_birth_scaling(monodromy_params, step, age_max)
-    (r, v, ages) = _find_dominant_eigen(_birth_scaling, monodromy_params,
+        _birth_scaling = _find_birth_scaling(solver_params, step, age_max)
+    (r, v, ages) = _find_dominant_eigen(_birth_scaling, solver_params,
                                         step, age_max)
     assert numpy.isclose(r, 0), f'Nonzero growth rate r={r:g}.'
     return (v, ages)

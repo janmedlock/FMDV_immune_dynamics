@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-'''Time the Floquet solver.'''
+'''Time the solver for the fundamental solution.'''
 
 import argparse
 
@@ -7,7 +7,7 @@ import matplotlib.pyplot
 import scipy
 
 from _context import common, herd
-import herd._floquet.test
+import herd._fundamental.test
 
 AGE_MAX = 25
 
@@ -43,7 +43,8 @@ def plot(parameters, ages, stable_age_structure):
 if __name__ == '__main__':
     args = _parse_args()
     parameters = herd.Parameters()
-    (age_structure, ages) = herd._floquet.test.find_stable_age_structure(
-        parameters, fast=args.fast)
+    (age_structure, ages) = herd._fundamental.test.find_stable_age_structure(
+        parameters, fast=args.fast
+    )
     plot(parameters, ages, age_structure)
     matplotlib.pyplot.show()
