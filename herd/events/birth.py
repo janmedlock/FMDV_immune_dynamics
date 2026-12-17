@@ -161,10 +161,10 @@ class WaitingTime(_rv.MemorylessWaitingTimeMixin,
     def _isf_single(self, q, time0, age0):
         '''Inverse survival function.'''
         assert 0 <= q <= 1
-        if q == 1:
-            return 0
         if q == 0:
             return numpy.inf
+        if q == 1:
+            return self.birth_menarche
         # `scipy.optimize.elementwise.find_root()` is much slower here
         args = (time0, age0, numpy.log(q))
         FACTOR = 10
