@@ -164,7 +164,7 @@ class WaitingTime(_rv.MemorylessWaitingTimeMixin,
         if q == 0:
             return numpy.inf
         if q == 1:
-            return self.birth_menarche
+            return numpy.clip(self.birth_menarche - age0, 0, None)
         # `scipy.optimize.elementwise.find_root()` is much slower here
         args = (time0, age0, numpy.log(q))
         FACTOR = 10
