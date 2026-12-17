@@ -142,9 +142,9 @@ class WaitingTime(_rv.MemorylessWaitingTimeMixin,
         '''Cumulative distribution function.'''
         return -numpy.expm1(self.logsf(time, time0, age0))
 
-    def logcdf(self, age):
+    def logcdf(self, time, time0, age0):
         '''The logarithm of the cumulative distribution function.'''
-        return numpy.log1p(-self.sf(age))
+        return numpy.log1p(-self.sf(time, time0, age0))
 
     def logpdf(self, time, time0, age0):
         '''Logarithm of the probability density function.'''
