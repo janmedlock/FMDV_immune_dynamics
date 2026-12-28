@@ -16,8 +16,10 @@ class AntibodyGainTo(_rv.ChoicesRV):
     '''Whether gaining apparent antibody leads to having true antibodies.'''
     def choices(self, parameters):
         p_true = parameters.recovered_true_probability
-        return {'recovered_true' : p_true,
-                'recovered_false': 1 - p_true}
+        return {'recovered' : p_true,
+                'lost_immunity': 1 - p_true}
+        #return {'recovered_true' : p_true,
+        #        'recovered_false': 1 - p_true}
 
 
 class ToRecoveredEvent(_event.ToImmuneStatusesEvent,
@@ -29,6 +31,7 @@ class ToRecoveredEvent(_event.ToImmuneStatusesEvent,
 class AntibodyGain(_event.ForImmuneStatusesMixin,
                    ToRecoveredEvent):
     '''A buffalo gaining apparent antibodies.'''
-    for_immune_statuses = frozenset({'lost_immunity_true',
-                                     'lost_immunity_false'})
+    for_immune_statuses = frozenset({'lost_immunity'})
+    #for_immune_statuses = frozenset({'lost_immunity_true',
+    #                                 'lost_immunity_false'})
     waiting_time = WaitingTime

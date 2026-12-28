@@ -24,7 +24,8 @@ class WaitingTime(_rv.MemorylessWaitingTimeMixin,
 class Infection(_event.ToImmuneStatusEvent,
                 abstract=True):
     '''Base class for a buffalo becoming infected.'''
-    to_immune_status = 'exposed'
+    to_immune_status = 'infectious'
+    #to_immune_status = 'exposed'
     waiting_time = WaitingTime
 
     @property
@@ -53,8 +54,9 @@ class SecondaryInfection(_event.ForImmuneStatusesMixin,
                          Infection):
     '''A buffalo becoming infected from 'lost_immunity_true'
     or 'recovered_false'.'''
-    for_immune_statuses = frozenset({'lost_immunity_true',
-                                     'recovered_false'})
+    for_immune_statuses = frozenset({'lost_immunity'})
+    #for_immune_statuses = frozenset({'lost_immunity_true',
+    #                                 'recovered_false'})
 
     def __init__(self, buffalo, at_equilibrium=False):
         super().__init__(buffalo,
