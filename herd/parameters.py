@@ -15,7 +15,7 @@ class Parameters:
         self.SAT = SAT
         # Whether to use fake initial conditions to avoid the slow
         # calculation for the real initial conditions
-        self._initial_conditions_fake = True
+        self._initial_conditions_fake = False
         # Whether to set `.lost_immunity_true_probability` and
         # `.recovered_true_probability` using bootstrap sampling
         self.sample_antibody_precisions = sample_antibody_precisions
@@ -26,17 +26,17 @@ class Parameters:
             self.mortality_age_dependent = True
             # Duration in M before moving to S.
             self.maternal_immunity_duration_mean = 0.37
-            self.maternal_immunity_duration_shape = 1.19
+            #self.maternal_immunity_duration_shape = 1.19
             self.lost_immunity_susceptibility = 1
             if self.SAT == 1:
                 self.recovery_mean = 5.7 / 365
-                self.recovery_shape = 11.8
+                #self.recovery_shape = 11.8
                 self.transmission_rate = 2.8 * 365
                 # Proportion leaving I that become C.
                 self.recovery_to_carrier_probability = 0.90
                 # Duration in C before leaving to R.
-                self.carrier_recovery_mean = 243 / 365
-                self.carrier_recovery_shape = 3.2
+                self.carrier_recovery_mean = 243 / 2 / 365
+                #self.carrier_recovery_shape = 3.2
                 self.carrier_transmission_rate = 0.028 * 365
                 # Rate, not duration, leaving R to L.
                 self.antibody_loss_hazard = 0.001440770075415 * 365
@@ -44,13 +44,13 @@ class Parameters:
                 self.antibody_gain_hazard = 0.007350989181831 * 365
             elif self.SAT == 2:
                 self.recovery_mean = 4.6 / 365
-                self.recovery_shape = 8.7
+                #self.recovery_shape = 8.7
                 self.transmission_rate = 1.6 * 365
                 # Proportion leaving I that become C.
                 self.recovery_to_carrier_probability = 0.44
                 # Duration in C before leaving to R.
-                self.carrier_recovery_mean = 180 / 365
-                self.carrier_recovery_shape = 3.2
+                self.carrier_recovery_mean = 180 / 2 / 365
+                #self.carrier_recovery_shape = 3.2
                 self.carrier_transmission_rate = 0.003 * 365
                 # Rate, not duration, leaving R to L.
                 self.antibody_loss_hazard = 0.003170648923222 * 365
@@ -58,13 +58,13 @@ class Parameters:
                 self.antibody_gain_hazard = 0.005030729273316 * 365
             elif self.SAT == 3:
                 self.recovery_mean = 4.2 / 365
-                self.recovery_shape = 11.8
+                #self.recovery_shape = 11.8
                 self.transmission_rate = 1.2 * 365
                 # Proportion leaving I that become C.
                 self.recovery_to_carrier_probability = 0.67
                 # Duration in C before leaving to R.
-                self.carrier_recovery_mean = 174 / 365
-                self.carrier_recovery_shape = 3.2
+                self.carrier_recovery_mean = 174 / 2 / 365
+                #self.carrier_recovery_shape = 3.2
                 self.carrier_transmission_rate = 0.012 * 365
                 # Rate, not duration, leaving R to L.
                 self.antibody_loss_hazard = 0.005460735526547 * 365

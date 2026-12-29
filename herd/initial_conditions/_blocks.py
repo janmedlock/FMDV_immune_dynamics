@@ -20,12 +20,13 @@ SHORT_NAMES = {
     'maternal_immunity'  : 'M',
     'susceptible'        : 'S',
     'infectious'         : 'I',
-    'carrier'            : 'C',
+    'carrier_1'          : 'C',
+    'carrier_2'          : 'D',
     'recovered'          : 'R',
     'lost_immunity'      : 'L',
 }
-#assert set(SHORT_NAMES) == set(immune_status.immune_statuses)
-#assert len(set(SHORT_NAMES.values())) == len(SHORT_NAMES), 'Duplicated values'
+assert set(SHORT_NAMES) == set(immune_status.immune_statuses)
+assert len(set(SHORT_NAMES.values())) == len(SHORT_NAMES), 'Duplicated values'
 
 SHORT_NAMES_TO_LONG_NAMES = {s: l for (l, s) in SHORT_NAMES.items()}
 
@@ -258,7 +259,6 @@ class BlockI(_BlockPDE):
     def set_M_IS(self):
         self.M_X['S'] = self._get_M_XY_ODE(self.params.hazard.infection)
 
-<<<<<<< HEAD
     def set_M_IL(self):
         self.M_X['L'] = self._get_M_XY_ODE(
             self.params.lost_immunity_susceptibility
@@ -266,27 +266,9 @@ class BlockI(_BlockPDE):
 
     def set_M_II(self):
         self.M_X['I'] = self._get_M_XX()
-        
 
     def update(self):
         self.set_M_IS()
-=======
-    def set_M_II(self):
-        self.M_X['I'] = self._get_M_XX()
-
-    def set_M_IQ(self):
-        self.M_X['Q'] = self.M_X['L'] = self._get_M_XY_ODE(
-            self.params.lost_immunity_susceptibility
-            * self.params.hazard.infection)
-
-    def set_M_IL(self):
-        # `self.M_X['L']` is set in `.set_M_IQ()`
-        pass
-
-    def update(self):
-        self.set_M_IS()
-        self.set_M_IQ()
->>>>>>> cae70c6ee7b2c16fa80d1e0fcd792cbf63ffc4c1
         self.set_M_IL()
 
     def integrate(self, p_I):
@@ -305,6 +287,17 @@ class BlockC(_BlockPDE):
     def integrate(self, p_C):
         return super().integrate(p_C, self.params.survival.carrier_recovery)
 
+class BlockD(_BlockPDE):
+    def set_M_DC(self):
+        self.M_X['C'] = self._get_M_XY_PDE(
+            self.params.pdf.carrier_recovery)
+
+    def set_M_DD(self):
+        self.M_X['D'] = self._get_M_XX()
+
+    def integrate(self, p_D):
+        return super().integrate(p_D, self.params.survival.carrier_recovery)
+
 
 class BlockR(_BlockODE):
     def set_M_RI(self):
@@ -313,8 +306,8 @@ class BlockR(_BlockODE):
             * (1 - self.params.recovery_to_carrier_probability)
             * self.params.pdf.recovery)
 
-    def set_M_RC(self):
-        self.M_X['C'] = self._get_M_XY_PDE(
+    def set_M_RD(self):
+        self.M_X['D'] = self._get_M_XY_PDE(
             self.params.recovered_true_probability
             * self.params.pdf.carrier_recovery)
 
@@ -325,61 +318,13 @@ class BlockR(_BlockODE):
         self.M_X['L'] = self._get_M_XY_ODE(
             self.params.recovered_true_probability
             * self.params.hazard.antibody_gain)
-            
-class BlockK(_BlockODE):
-    def set_M_KR(self):
-        self.M_X['R'] = self.M_X['Q'] = self._get_M_XY_ODE(
-            (1 - self.params.lost_immunity_true_probability)
-            * self.params.hazard.antibody_loss)
-
-    def set_M_KQ(self):
-        # `self.M_X['Q']` is set in `.set_M_KR()`
-        pass
-
-    def set_M_KK(self):
-        self.M_X['K'] = self._get_M_XX(self.params.hazard.antibody_gain)
-
-
-class BlockQ(_BlockODE):
-    def set_M_QI(self):
-        self.M_X['I'] = self._get_M_XY_PDE(
-            (1 - self.params.recovered_true_probability)
-            * (1 - self.params.recovery_to_carrier_probability)
-            * self.params.pdf.recovery)
-
-    def set_M_QC(self):
-        self.M_X['C'] = self._get_M_XY_PDE(
-            (1 - self.params.recovered_true_probability)
-            * self.params.pdf.carrier_recovery)
-
-    def set_M_QQ(self):
-        self.M_X['Q'] = self._get_M_XX(
-            (self.params.lost_immunity_susceptibility
-             * self.params.hazard.infection)
-            + self.params.hazard.antibody_loss)
-
-    def set_M_QL(self):
-        self.M_X['L'] = self.M_X['K'] = self._get_M_XY_ODE(
-            (1 - self.params.recovered_true_probability)
-            * self.params.hazard.antibody_gain)
-
-    def set_M_QK(self):
-        # `self.M_X['K']` is set in `.set_M_QL()`
-        pass
-
-    def update(self):
-        self.set_M_QQ()
 
 
 class BlockL(_BlockODE):
     def set_M_LR(self):
-        self.M_X['R'] = self.M_X['Q'] = self._get_M_XY_ODE(
+        self.M_X['R']  = self._get_M_XY_ODE(
             self.params.lost_immunity_true_probability
             * self.params.hazard.antibody_loss)
-
-    def set_M_LQ(self):
-        # `self.M_X['Q']` is set in `.set_M_LR()`
-        pass
 
     def set_M_LL(self):
         self.M_X['L'] = self._get_M_XX(
@@ -389,7 +334,6 @@ class BlockL(_BlockODE):
 
     def update(self):
         self.set_M_LL()
-
 
 
 
@@ -412,17 +356,10 @@ _set_block_names()
 
 def _get_vars_ode_and_vars_pde():
     '''Get the variables governed by ODEs and by PDEs.'''
-<<<<<<< HEAD
-    vars_ode = tuple(_Block_.X
-                     for _Block_ in _BlockODE.__subclasses__())
-    vars_pde = tuple(_Block_.X
-                     for _Block_ in _BlockPDE.__subclasses__())
-    #assert set(vars_ode + vars_pde) == set(SHORT_NAMES.values())
-=======
+
     vars_ode = tuple(Block.X for Block in _BlockODE.__subclasses__())
     vars_pde = tuple(Block.X for Block in _BlockPDE.__subclasses__())
     assert set(vars_ode + vars_pde) == set(SHORT_NAMES.values())
->>>>>>> cae70c6ee7b2c16fa80d1e0fcd792cbf63ffc4c1
     return (vars_ode, vars_pde)
 
 

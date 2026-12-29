@@ -140,7 +140,9 @@ class Solver:
             ((self.block_params.transmission_rate
               * P_total['infectious'])
              + (self.block_params.carrier_transmission_rate
-                * P_total['carrier']))
+                * P_total['carrier_1'])
+             + (self.block_params.carrier_transmission_rate
+                * P_total['carrier_2']))
             / P_total.sum()
         )
         assert (haz >= 0) | numpy.isclose(haz, 0)
@@ -207,16 +209,16 @@ class Parameters(parameters.Parameters):
                     'antibody_loss_hazard',
                     'birth_menarche',
                     'carrier_recovery_mean',
-                    'carrier_recovery_shape',
+                   # 'carrier_recovery_shape',
                     'carrier_transmission_rate',
                     'female_probability',
                     'lost_immunity_susceptibility',
                     'lost_immunity_true_probability',
                     'maternal_immunity_duration_mean',
-                    'maternal_immunity_duration_shape',
+                    #'maternal_immunity_duration_shape',
                     'recovered_true_probability',
                     'recovery_mean',
-                    'recovery_shape',
+                    #'recovery_shape',
                     'recovery_to_carrier_probability',
                     'transmission_rate'),
             # This one should be a boolean.
