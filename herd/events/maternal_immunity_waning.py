@@ -5,14 +5,12 @@ from .. import _event, _rv
 
 # Because buffalo are born into 'maternal_immunity', age is time since
 # entry
-class WaitingTime(_rv.AgeDependentWaitingTimeMixin,
+class WaitingTime(_rv.MemorylessWaitingTimeMixin,
                   _rv.ScipyRV):
     '''Time to waning of maternal immunity.'''
     def rv(self, parameters):
-        shape = parameters.maternal_immunity_duration_shape
-        mean = parameters.maternal_immunity_duration_mean
-        scale = _rv.gamma_scale_from_mean(mean, shape)
-        return scipy.stats.gamma(shape, scale=scale)
+        scale = parameters.maternal_immunity_duration_mean
+        return scipy.stats.expon(scale=scale)
 
 
 class MaternalImmunityWaning(_event.ForImmuneStatusMixin,

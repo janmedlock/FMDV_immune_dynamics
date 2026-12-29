@@ -25,7 +25,6 @@ class Infection(_event.ToImmuneStatusEvent,
                 abstract=True):
     '''Base class for a buffalo becoming infected.'''
     to_immune_status = 'infectious'
-    #to_immune_status = 'exposed'
     waiting_time = WaitingTime
 
     @property
@@ -55,8 +54,6 @@ class SecondaryInfection(_event.ForImmuneStatusesMixin,
     '''A buffalo becoming infected from 'lost_immunity_true'
     or 'recovered_false'.'''
     for_immune_statuses = frozenset({'lost_immunity'})
-    #for_immune_statuses = frozenset({'lost_immunity_true',
-    #                                 'recovered_false'})
 
     def __init__(self, buffalo, at_equilibrium=False):
         super().__init__(buffalo,
@@ -75,7 +72,7 @@ class HerdMixin:
         if number_infectious_new != self.number_infectious:
             self.number_infectious = number_infectious_new
             needs_update = True
-        number_carrier_new = len(self.by_immune_status['carrier'])
+        number_carrier_new = len(self.by_immune_status['carrier_1'] | self.by_immune_status['carrier_2'] )
         if number_carrier_new != self.number_carrier:
             self.number_carrier = number_carrier_new
             needs_update = True

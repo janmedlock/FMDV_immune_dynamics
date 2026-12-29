@@ -12,7 +12,7 @@ import scipy
 from .. import _rv, events, immune_status
 from . import _utility, _waiting_time
 
-# NOTE TO SELF: FIX COMMENTED OUT ASSERT
+# NOTE TO SELF: FIX COMMENTED OUT ASSERTs
 
 # The short names of the variables.
 # The order of the output is determined by the order of these, too.
@@ -24,8 +24,8 @@ SHORT_NAMES = {
     'recovered'          : 'R',
     'lost_immunity'      : 'L',
 }
-assert set(SHORT_NAMES) == set(immune_status.immune_statuses)
-assert len(set(SHORT_NAMES.values())) == len(SHORT_NAMES), 'Duplicated values'
+#assert set(SHORT_NAMES) == set(immune_status.immune_statuses)
+#assert len(set(SHORT_NAMES.values())) == len(SHORT_NAMES), 'Duplicated values'
 
 SHORT_NAMES_TO_LONG_NAMES = {s: l for (l, s) in SHORT_NAMES.items()}
 

@@ -4,14 +4,12 @@ from .. import _event, _rv
 from . import antibody_gain
 
 
-class WaitingTime(_rv.TimeSinceEntryDependentWaitingTimeMixin,
+class WaitingTime(_rv.MemorylessWaitingTimeMixin,
                   _rv.ScipyRV):
     '''The waiting time to recovery.'''
     def rv(self, parameters):
-        shape = parameters.recovery_shape
-        mean = parameters.recovery_mean
-        scale = _rv.gamma_scale_from_mean(mean, shape)
-        return scipy.stats.gamma(shape, scale=scale)
+        scale = parameters.recovery_mean
+        return scipy.stats.expon(scale=scale)
 
 
 class RecoveryTo(antibody_gain.AntibodyGainTo):
@@ -21,7 +19,7 @@ class RecoveryTo(antibody_gain.AntibodyGainTo):
         p_carrier = parameters.recovery_to_carrier_probability
         choices_recovered = super().choices(parameters)
         return {
-            'carrier': p_carrier,
+            'carrier_1': p_carrier,
         } | {
             recovered: (1 - p_carrier) * p_recovered
             for (recovered, p_recovered) in choices_recovered.items()
