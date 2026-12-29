@@ -214,8 +214,6 @@ class Parameters(parameters.Parameters):
                     'lost_immunity_true_probability',
                     'maternal_immunity_duration_mean',
                     'maternal_immunity_duration_shape',
-                    'progression_mean',
-                    'progression_shape',
                     'recovered_true_probability',
                     'recovery_mean',
                     'recovery_shape',

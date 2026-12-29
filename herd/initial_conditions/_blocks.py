@@ -75,7 +75,6 @@ class Parameters:
         # Dummy value. Set on calls to `Solver.solve_step()`.
         self.birth_maternal_immunity_proportion = 1.
 
-
     def get_pdfs(self, wts, waiting_times, ages):
 
         def get_pdf(wt, ages):
@@ -151,6 +150,7 @@ class _Block(metaclass=abc.ABCMeta):
 
 class _BlockODE(_Block, metaclass=abc.ABCMeta):
     '''A `_Block()` for a variable governed by an ODE.'''
+
     def __len__(self):
         return self.params.length_ode
 
@@ -185,6 +185,7 @@ class _BlockODE(_Block, metaclass=abc.ABCMeta):
 
 class _BlockPDE(_Block, metaclass=abc.ABCMeta):
     '''A `_Block()` for a variable governed by a PDE.'''
+
     def __len__(self):
         return self.params.length_pde
 
@@ -257,6 +258,7 @@ class BlockI(_BlockPDE):
     def set_M_IS(self):
         self.M_X['S'] = self._get_M_XY_ODE(self.params.hazard.infection)
 
+<<<<<<< HEAD
     def set_M_IL(self):
         self.M_X['L'] = self._get_M_XY_ODE(
             self.params.lost_immunity_susceptibility
@@ -268,6 +270,23 @@ class BlockI(_BlockPDE):
 
     def update(self):
         self.set_M_IS()
+=======
+    def set_M_II(self):
+        self.M_X['I'] = self._get_M_XX()
+
+    def set_M_IQ(self):
+        self.M_X['Q'] = self.M_X['L'] = self._get_M_XY_ODE(
+            self.params.lost_immunity_susceptibility
+            * self.params.hazard.infection)
+
+    def set_M_IL(self):
+        # `self.M_X['L']` is set in `.set_M_IQ()`
+        pass
+
+    def update(self):
+        self.set_M_IS()
+        self.set_M_IQ()
+>>>>>>> cae70c6ee7b2c16fa80d1e0fcd792cbf63ffc4c1
         self.set_M_IL()
 
     def integrate(self, p_I):
@@ -383,9 +402,9 @@ def _set_block_names():
         Block.X = Block.__name__.removeprefix('Block')
         abc.update_abstractmethods(Block)
 
-    for _BlockXDE in _Block.__subclasses__():
-        for _Block_ in _BlockXDE.__subclasses__():
-            set_X(_Block_)
+    for BlockXDE in _Block.__subclasses__():
+        for Block in BlockXDE.__subclasses__():
+            set_X(Block)
 
 
 _set_block_names()
@@ -393,11 +412,17 @@ _set_block_names()
 
 def _get_vars_ode_and_vars_pde():
     '''Get the variables governed by ODEs and by PDEs.'''
+<<<<<<< HEAD
     vars_ode = tuple(_Block_.X
                      for _Block_ in _BlockODE.__subclasses__())
     vars_pde = tuple(_Block_.X
                      for _Block_ in _BlockPDE.__subclasses__())
     #assert set(vars_ode + vars_pde) == set(SHORT_NAMES.values())
+=======
+    vars_ode = tuple(Block.X for Block in _BlockODE.__subclasses__())
+    vars_pde = tuple(Block.X for Block in _BlockPDE.__subclasses__())
+    assert set(vars_ode + vars_pde) == set(SHORT_NAMES.values())
+>>>>>>> cae70c6ee7b2c16fa80d1e0fcd792cbf63ffc4c1
     return (vars_ode, vars_pde)
 
 
