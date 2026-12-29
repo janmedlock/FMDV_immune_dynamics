@@ -17,7 +17,6 @@ from . import _utility, _waiting_time
 SHORT_NAMES = {
     'maternal_immunity'  : 'M',
     'susceptible'        : 'S',
-    'exposed'            : 'E',
     'infectious'         : 'I',
     'carrier'            : 'C',
     'recovered_true'     : 'R',
@@ -254,37 +253,26 @@ class BlockS(_BlockODE):
         self.set_M_SS()
 
 
-class BlockE(_BlockPDE):
-    def set_M_ES(self):
+class BlockI(_BlockPDE):
+    def set_M_IS(self):
         self.M_X['S'] = self._get_M_XY_ODE(self.params.hazard.infection)
 
-    def set_M_EE(self):
-        self.M_X['E'] = self._get_M_XX()
+    def set_M_II(self):
+        self.M_X['I'] = self._get_M_XX()
 
-    def set_M_EQ(self):
+    def set_M_IQ(self):
         self.M_X['Q'] = self.M_X['L'] = self._get_M_XY_ODE(
             self.params.lost_immunity_susceptibility
             * self.params.hazard.infection)
 
-    def set_M_EL(self):
-        # `self.M_X['L']` is set in `.set_M_EQ()`
+    def set_M_IL(self):
+        # `self.M_X['L']` is set in `.set_M_IQ()`
         pass
 
     def update(self):
-        self.set_M_ES()
-        self.set_M_EQ()
-        self.set_M_EL()
-
-    def integrate(self, p_E):
-        return super().integrate(p_E, self.params.survival.progression)
-
-
-class BlockI(_BlockPDE):
-    def set_M_IE(self):
-        self.M_X['E'] = self._get_M_XY_PDE(self.params.pdf.progression)
-
-    def set_M_II(self):
-        self.M_X['I'] = self._get_M_XX()
+        self.set_M_IS()
+        self.set_M_IQ()
+        self.set_M_IL()
 
     def integrate(self, p_I):
         return super().integrate(p_I, self.params.survival.recovery)

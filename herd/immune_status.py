@@ -1,7 +1,7 @@
 import pandas
 
 immune_statuses = (
-    'maternal_immunity', 'susceptible', 'exposed', 'infectious', 'carrier',
+    'maternal_immunity', 'susceptible', 'infectious', 'carrier',
     'recovered_true',       # Apparent     antibodies and true     antibodies
     'recovered_false',      # Apparent     antibodies and true not antibodies
     'lost_immunity_true',   # Apparent not antibodies and true     antibodies
@@ -11,7 +11,7 @@ immune_statuses = (
 dtype = pandas.CategoricalDtype(immune_statuses, ordered=True)
 
 # The immune statuses that are infected, i.e. have pathogen
-infected = frozenset({'exposed', 'infectious', 'carrier'})
+infected = frozenset({'infectious', 'carrier'})
 assert infected.issubset(immune_statuses)
 
 # The immune status of mothers that have offspring into 'maternal_immunity'.

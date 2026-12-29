@@ -24,7 +24,7 @@ class WaitingTime(_rv.MemorylessWaitingTimeMixin,
 class Infection(_event.ToImmuneStatusEvent,
                 abstract=True):
     '''Base class for a buffalo becoming infected.'''
-    to_immune_status = 'exposed'
+    to_immune_status = 'infectious'
     waiting_time = WaitingTime
 
     @property

@@ -2,8 +2,7 @@
 
 __all__ = ('antibody_gain', 'antibody_loss', 'birth', 'carrier_recovery',
            'infection', 'maternal_immunity_waning', 'mortality',
-           'progression', 'recovery')
+           'recovery')
 
 from . import (antibody_gain, antibody_loss, birth, carrier_recovery,
-               infection, maternal_immunity_waning, mortality, progression,
-               recovery)
+               infection, maternal_immunity_waning, mortality, recovery)

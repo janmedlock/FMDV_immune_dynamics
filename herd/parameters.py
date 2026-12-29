@@ -29,8 +29,6 @@ class Parameters:
             self.maternal_immunity_duration_shape = 1.19
             self.lost_immunity_susceptibility = 1
             if self.SAT == 1:
-                self.progression_mean = 0.5 / 365
-                self.progression_shape = 1.2
                 self.recovery_mean = 5.7 / 365
                 self.recovery_shape = 11.8
                 self.transmission_rate = 2.8 * 365
@@ -45,8 +43,6 @@ class Parameters:
                 # Rate, not duration, leaving L to R.
                 self.antibody_gain_hazard = 0.007350989181831 * 365
             elif self.SAT == 2:
-                self.progression_mean = 1.3 / 365
-                self.progression_shape = 1.6
                 self.recovery_mean = 4.6 / 365
                 self.recovery_shape = 8.7
                 self.transmission_rate = 1.6 * 365
@@ -61,8 +57,6 @@ class Parameters:
                 # Rate, not duration, leaving L to R.
                 self.antibody_gain_hazard = 0.005030729273316 * 365
             elif self.SAT == 3:
-                self.progression_mean = 2.8 / 365
-                self.progression_shape = 1.6
                 self.recovery_mean = 4.2 / 365
                 self.recovery_shape = 11.8
                 self.transmission_rate = 1.2 * 365
