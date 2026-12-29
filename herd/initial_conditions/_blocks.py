@@ -75,7 +75,6 @@ class Parameters:
         # Dummy value. Set on calls to `Solver.solve_step()`.
         self.birth_maternal_immunity_proportion = 1.
 
-
     def get_pdfs(self, wts, waiting_times, ages):
 
         def get_pdf(wt, ages):
@@ -151,6 +150,7 @@ class _Block(metaclass=abc.ABCMeta):
 
 class _BlockODE(_Block, metaclass=abc.ABCMeta):
     '''A `_Block()` for a variable governed by an ODE.'''
+
     def __len__(self):
         return self.params.length_ode
 
@@ -185,6 +185,7 @@ class _BlockODE(_Block, metaclass=abc.ABCMeta):
 
 class _BlockPDE(_Block, metaclass=abc.ABCMeta):
     '''A `_Block()` for a variable governed by a PDE.'''
+
     def __len__(self):
         return self.params.length_pde
 
@@ -390,9 +391,9 @@ def _set_block_names():
         Block.X = Block.__name__.removeprefix('Block')
         abc.update_abstractmethods(Block)
 
-    for _BlockXDE in _Block.__subclasses__():
-        for _Block_ in _BlockXDE.__subclasses__():
-            set_X(_Block_)
+    for BlockXDE in _Block.__subclasses__():
+        for Block in BlockXDE.__subclasses__():
+            set_X(Block)
 
 
 _set_block_names()
@@ -400,10 +401,8 @@ _set_block_names()
 
 def _get_vars_ode_and_vars_pde():
     '''Get the variables governed by ODEs and by PDEs.'''
-    vars_ode = tuple(_Block_.X
-                     for _Block_ in _BlockODE.__subclasses__())
-    vars_pde = tuple(_Block_.X
-                     for _Block_ in _BlockPDE.__subclasses__())
+    vars_ode = tuple(Block.X for Block in _BlockODE.__subclasses__())
+    vars_pde = tuple(Block.X for Block in _BlockPDE.__subclasses__())
     assert set(vars_ode + vars_pde) == set(SHORT_NAMES.values())
     return (vars_ode, vars_pde)
 
