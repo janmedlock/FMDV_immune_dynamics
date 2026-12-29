@@ -253,31 +253,6 @@ class BlockS(_BlockODE):
         self.set_M_SS()
 
 
-class BlockE(_BlockPDE):
-    def set_M_ES(self):
-        self.M_X['S'] = self._get_M_XY_ODE(self.params.hazard.infection)
-
-    def set_M_EE(self):
-        self.M_X['E'] = self._get_M_XX()
-
-    def set_M_EQ(self):
-        self.M_X['Q'] = self.M_X['L'] = self._get_M_XY_ODE(
-            self.params.lost_immunity_susceptibility
-            * self.params.hazard.infection)
-
-    def set_M_EL(self):
-        # `self.M_X['L']` is set in `.set_M_EQ()`
-        pass
-
-    def update(self):
-        self.set_M_ES()
-        self.set_M_EQ()
-        self.set_M_EL()
-
-    def integrate(self, p_E):
-        return super().integrate(p_E, self.params.survival.progression)
-
-
 class BlockI(_BlockPDE):
     def set_M_IS(self):
         self.M_X['S'] = self._get_M_XY_ODE(self.params.hazard.infection)
