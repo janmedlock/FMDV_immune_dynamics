@@ -209,7 +209,7 @@ class Parameters(parameters.Parameters):
                     'antibody_loss_hazard',
                     'birth_menarche',
                     'carrier_recovery_mean',
-                   # 'carrier_recovery_shape',
+                    #'carrier_recovery_shape',
                     'carrier_transmission_rate',
                     'female_probability',
                     'lost_immunity_susceptibility',

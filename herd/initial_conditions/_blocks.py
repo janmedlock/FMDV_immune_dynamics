@@ -255,7 +255,7 @@ class BlockS(_BlockODE):
         self.set_M_SS()
 
 
-class BlockI(_BlockPDE):
+class BlockI(_BlockODE):
     def set_M_IS(self):
         self.M_X['S'] = self._get_M_XY_ODE(self.params.hazard.infection)
 
@@ -265,51 +265,43 @@ class BlockI(_BlockPDE):
             * self.params.hazard.infection)
 
     def set_M_II(self):
-        self.M_X['I'] = self._get_M_XX()
+        self.M_X['I'] = self._get_M_XX(self.params.hazard.recovery)
 
     def update(self):
         self.set_M_IS()
         self.set_M_IL()
 
-    def integrate(self, p_I):
-        return super().integrate(p_I, self.params.survival.recovery)
-
-
-class BlockC(_BlockPDE):
+   
+class BlockC(_BlockODE):
     def set_M_CI(self):
-        self.M_X['I'] = self._get_M_XY_PDE(
+        self.M_X['I'] = self._get_M_XY_ODE(
             self.params.recovery_to_carrier_probability
-            * self.params.pdf.recovery)
+            * self.params.hazard.recovery)
 
     def set_M_CC(self):
-        self.M_X['C'] = self._get_M_XX()
+        self.M_X['C'] = self._get_M_XX(self.params.hazard.carrier_recovery)
 
-    def integrate(self, p_C):
-        return super().integrate(p_C, self.params.survival.carrier_recovery)
 
-class BlockD(_BlockPDE):
+class BlockD(_BlockODE):
     def set_M_DC(self):
-        self.M_X['C'] = self._get_M_XY_PDE(
-            self.params.pdf.carrier_recovery)
+        self.M_X['C'] = self._get_M_XY_ODE(
+            self.params.hazard.carrier_recovery)
 
     def set_M_DD(self):
-        self.M_X['D'] = self._get_M_XX()
-
-    def integrate(self, p_D):
-        return super().integrate(p_D, self.params.survival.carrier_recovery)
+        self.M_X['D'] = self._get_M_XX(self.params.hazard.carrier_recovery)
 
 
 class BlockR(_BlockODE):
     def set_M_RI(self):
-        self.M_X['I'] = self._get_M_XY_PDE(
+        self.M_X['I'] = self._get_M_XY_ODE(
             self.params.recovered_true_probability
             * (1 - self.params.recovery_to_carrier_probability)
-            * self.params.pdf.recovery)
+            * self.params.hazard.recovery)
 
     def set_M_RD(self):
-        self.M_X['D'] = self._get_M_XY_PDE(
+        self.M_X['D'] = self._get_M_XY_ODE(
             self.params.recovered_true_probability
-            * self.params.pdf.carrier_recovery)
+            * self.params.hazard.carrier_recovery)
 
     def set_M_RR(self):
         self.M_X['R'] = self._get_M_XX(self.params.hazard.antibody_loss)

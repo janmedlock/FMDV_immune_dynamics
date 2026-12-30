@@ -8,9 +8,17 @@ class WaitingTime(_rv.MemorylessWaitingTimeMixin,
                   _rv.ScipyRV):
     '''The waiting time to recovery from carrier.'''
     def rv(self, parameters):
-        mean = parameters.carrier_recovery_mean
-        scale = mean / 2
+        scale = parameters.carrier_recovery_mean
         return scipy.stats.expon(scale=scale)
+
+#class WaitingTime(_rv.TimeSinceEntryDependentWaitingTimeMixin,
+#                  _rv.ScipyRV):
+#    '''The waiting time to recovery from carrier.'''
+#    def rv(self, parameters):
+#        shape = parameters.carrier_recovery_shape
+#        mean = parameters.carrier_recovery_mean
+#        scale = _rv.gamma_scale_from_mean(mean, shape)
+#        return scipy.stats.gamma(shape, scale=scale)
 
 
 class CarrierRecovery(_event.ForImmuneStatusMixin,
