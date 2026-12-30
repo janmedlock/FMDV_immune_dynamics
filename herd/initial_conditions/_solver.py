@@ -21,10 +21,9 @@ class Solver:
         self.ages = utility.arange(0, self.age_max, self.step,
                                    endpoint=True)
         assert len(self.ages) > 1
-        self.length_ode = self.length_pde = len(self.ages)
+        self.length_ode = len(self.ages)
         self.block_params = _blocks.Parameters(params, self.ages, self.step,
-                                               self.length_ode,
-                                               self.length_pde)
+                                               self.length_ode)
         self.index = pandas.Index(self.ages, name='age')
         # `pandas.DataFrame()` requires a `list()` indexer
         self.have_offspring_to_maternal_immunity = list(
@@ -53,7 +52,7 @@ class Solver:
             return rows
         else:
             # `vars_ode` first, then `vars_pde`.
-            vars_ = _blocks.vars_ode + _blocks.vars_pde
+            vars_ = _blocks.vars_ode
             return [cls.stack(rows.get(k))
                     for k in vars_]
 
@@ -69,8 +68,7 @@ class Solver:
         # `vars_ode` are first, then `vars_pde`.
         split = len(_blocks.vars_ode) * self.length_ode
         P = self._unstack_and_label(Pp[:split], _blocks.vars_ode)
-        p = self._unstack_and_label(Pp[split:], _blocks.vars_pde)
-        return (P, p)
+        return (P)
 
     def stack_sparse(self, rows, format='csr'):
         return scipy.sparse.bmat(self.stack(rows), format=format)
@@ -86,11 +84,6 @@ class Solver:
                                for (var, block) in self.blocks.items()})
         return b
 
-    def integrate_pde_vars(self, p):
-        # Integrate the p_X variables over r.
-        p_integrated = {n: self.blocks[n].integrate(p[n])
-                        for n in p.dtype.names}
-        return _utility.recarray_fromkwds(**p_integrated)
 
     @staticmethod
     def transform(x):
@@ -121,10 +114,9 @@ class Solver:
         M = self.get_M()
         b = self.get_b()
         Pp = scipy.sparse.linalg.spsolve(M, b)
-        (P, p) = self.unstack(Pp)
-        p_integrated = self.integrate_pde_vars(p)
+        (P) = self.unstack(Pp)
         P = numpy.lib.recfunctions.merge_arrays(
-            (P, p_integrated),
+            (P),
             asrecarray=True, flatten=True)
         return (pandas.DataFrame(P, index=self.index)
                 .rename(columns=_blocks.SHORT_NAMES_TO_LONG_NAMES)
@@ -209,16 +201,14 @@ class Parameters(parameters.Parameters):
                     'antibody_loss_hazard',
                     'birth_menarche',
                     'carrier_recovery_mean',
-                    #'carrier_recovery_shape',
+                    'carrier_recovery_chain',
                     'carrier_transmission_rate',
                     'female_probability',
                     'lost_immunity_susceptibility',
                     'lost_immunity_true_probability',
                     'maternal_immunity_duration_mean',
-                    #'maternal_immunity_duration_shape',
                     'recovered_true_probability',
                     'recovery_mean',
-                    #'recovery_shape',
                     'recovery_to_carrier_probability',
                     'transmission_rate'),
             # This one should be a boolean.

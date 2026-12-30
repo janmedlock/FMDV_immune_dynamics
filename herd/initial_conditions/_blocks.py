@@ -37,10 +37,9 @@ LONG_NAMES_DTYPE = pandas.CategoricalDtype(SHORT_NAMES, # `.keys()`
 class Parameters:
     '''Object to pass parameters from `_solver.Solver()` to `_Block()`s.'''
 
-    def __init__(self, params, ages, step, length_ode, length_pde):
+    def __init__(self, params, ages, step, length_ode):
         self.step = step
         self.length_ode = length_ode
-        self.length_pde = length_pde
         # Other parameters.
         self.birth_menarche = params.birth_menarche
         self.carrier_transmission_rate = params.carrier_transmission_rate
@@ -55,11 +54,7 @@ class Parameters:
         self.transmission_rate = params.transmission_rate
         # Helper to get parameterized waiting times
         waiting_times = _waiting_time.WaitingTimes(params)
-        # Get the pdf of the time-since-entry-dependent waiting times
-        self.pdf = self.get_pdfs(
-            _rv.TimeSinceEntryDependentWaitingTimeMixin.__subclasses__(),
-            waiting_times, ages
-        )
+       
         # Get the survival of the time-since-entry-dependent waiting times
         # and the mortality waiting time
         self.survival = self.get_survivals(
@@ -76,23 +71,7 @@ class Parameters:
         # Dummy value. Set on calls to `Solver.solve_step()`.
         self.birth_maternal_immunity_proportion = 1.
 
-    def get_pdfs(self, wts, waiting_times, ages):
-
-        def get_pdf(wt, ages):
-            '''Use the survival function `wt.sf()` to get the PDF over
-            each interval in `ages`. The PDF `wt.pdf()` at each age might
-            change too quickly to capture the difference over the age
-            interval.'''
-            # Use 0 at the first age.
-            return numpy.hstack(
-                [0, -numpy.diff(wt.sf(ages)) / numpy.diff(ages)]
-            )
-
-        return _utility.recarray_fromkwds(**{
-            _waiting_time.name(wt): get_pdf(waiting_times[wt], ages)
-            for wt in wts
-        })
-
+    
     def get_survivals(self, wts, waiting_times, ages):
         return _utility.recarray_fromkwds(**{
             _waiting_time.name(wt): waiting_times[wt].sf(ages)
@@ -170,60 +149,6 @@ class _BlockODE(_Block, metaclass=abc.ABCMeta):
         f_XY = hazard_in * self.params.step / 2
         F_XY = scipy.sparse.diags_array(f_XY, format='csr')
         return -(self.I + self.A) @ F_XY
-
-    def _get_M_XY_PDE(self, pdf_in):
-        '''Get the off-diagonal block `M_XY` that maps state Y to X,
-        where Y is a variable governed by a PDE.'''
-        F_XY = scipy.sparse.coo_array((len(self), self.params.length_pde))
-        for i in range(len(self)):
-            j = numpy.arange(i + 1)
-            F_XY[i, j] = (pdf_in[i - j]
-                          * self.params.survival.mortality[i]
-                          / self.params.survival.mortality[j]
-                          * self.params.step ** 2)
-        return -(self.I + self.A) @ F_XY
-
-
-class _BlockPDE(_Block, metaclass=abc.ABCMeta):
-    '''A `_Block()` for a variable governed by a PDE.'''
-
-    def __len__(self):
-        return self.params.length_pde
-
-    def _get_M_XX(self):
-        '''Get the diagonal block `M_XX` that maps state X to itself.'''
-        return self.I
-
-    def _get_M_XY_ODE(self, hazard_in):
-        '''Get the off-diagonal block `M_XY` that maps state Y to X,
-        where Y is a variable governed by an ODE.'''
-        f_XY = hazard_in / 2
-        F_XY = scipy.sparse.diags_array(f_XY)
-        return -F_XY
-
-    def _get_M_XY_PDE(self, pdf_in):
-        '''Get the off-diagonal block `M_XY` that maps state Y to X,
-        where Y is a variable governed by a PDE.'''
-        F_XY = scipy.sparse.coo_array((len(self), self.params.length_pde))
-        for i in range(len(self)):
-            j = numpy.arange(i + 1)
-            F_XY[i, j] = (pdf_in[i - j]
-                          * self.params.survival.mortality[i]
-                          / self.params.survival.mortality[j]
-                          * self.params.step)
-        return -F_XY
-
-    def integrate(self, p_X, survival_out):
-        P_X = numpy.empty(self.params.length_ode)
-        for i in range(self.params.length_ode):
-            j = numpy.arange(i + 1)
-            P_X[i] = (numpy.dot(survival_out[j],
-                                (self.params.survival.mortality[i]
-                                 / self.params.survival.mortality[i - j]
-                                 * p_X[i - j]))
-                      * self.params.step)
-        return P_X
-
 
 class BlockM(_BlockODE):
     def build_b_X(self):
@@ -346,16 +271,15 @@ def _set_block_names():
 _set_block_names()
 
 
-def _get_vars_ode_and_vars_pde():
+def _get_vars_ode():
     '''Get the variables governed by ODEs and by PDEs.'''
 
     vars_ode = tuple(Block.X for Block in _BlockODE.__subclasses__())
-    vars_pde = tuple(Block.X for Block in _BlockPDE.__subclasses__())
-    assert set(vars_ode + vars_pde) == set(SHORT_NAMES.values())
-    return (vars_ode, vars_pde)
+    assert set(vars_ode) == set(SHORT_NAMES.values())
+    return (vars_ode)
 
 
-(vars_ode, vars_pde) = _get_vars_ode_and_vars_pde()
+(vars_ode) = _get_vars_ode()
 
 
 def _get_blocks():

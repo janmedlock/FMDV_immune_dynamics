@@ -8,7 +8,7 @@ class WaitingTime(_rv.MemorylessWaitingTimeMixin,
                   _rv.ScipyRV):
     '''The waiting time to recovery from carrier.'''
     def rv(self, parameters):
-        scale = parameters.carrier_recovery_mean
+        scale = parameters.carrier_recovery_mean / 2
         return scipy.stats.expon(scale=scale)
 
 #class WaitingTime(_rv.TimeSinceEntryDependentWaitingTimeMixin,
